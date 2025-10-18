@@ -1,0 +1,69 @@
+@model AlAwwalSchoolPortal.Models.Student
+@{
+    ViewData["Title"] = "Student Admission Form";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Apply" method="post" class="mt-3">
+    <div>
+        <label>First Name:</label>
+        <input asp-for="FirstName" class="form-control" required />
+    </div>
+
+    <div>
+        <label>Middle Name:</label>
+        <input asp-for="MiddleName" class="form-control" />
+    </div>
+
+    <div>
+        <label>Last Name:</label>
+        <input asp-for="LastName" class="form-control" required />
+    </div>
+
+    <div>
+        <label>Date of Birth:</label>
+        <input asp-for="DateOfBirth" type="date" class="form-control" required />
+    </div>
+
+    <div>
+        <label>Gender:</label>
+        <select asp-for="Gender" class="form-control" required>
+            <option value="">Select...</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Year:</label>
+        <select asp-for="Year" class="form-control" required
+                asp-items="@(new SelectList(Enumerable.Range(1, 12)))">
+            <option value="">Select Year</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Guardian Name:</label>
+        <input asp-for="GuardianName" class="form-control" required />
+    </div>
+
+    <div>
+        <label>Guardian WhatsApp Number:</label>
+        <input asp-for="GuardianWhatsapp" class="form-control" placeholder="+2348012345678" required />
+        <small class="form-text text-muted">Include country code (e.g. +234801...) for best delivery.</small>
+    </div>
+
+    <div>
+        <label>Address:</label>
+        <input asp-for="Address" class="form-control" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Submit Application</button>
+</form>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success mt-3">@TempData["Message"]</div>
+}
