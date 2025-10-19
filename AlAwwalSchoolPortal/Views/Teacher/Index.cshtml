@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Teacher Dashboard";
+}
+
+<h2>@ViewData["Title"]</h2>
+<p>Welcome to Teacher Dashboard (placeholder)</p>
+
+<p>
+    Hello, @User.Identity.Name!
+</p>
+
+<form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;">
+    <button type="submit" class="btn btn-danger">Logout</button>
+</form>

@@ -289,3 +289,4 @@ C:\Users\PC\Documents\School Management System\AlAwwalSchoolPortal\obj\Debug\net
 C:\Users\PC\Documents\School Management System\AlAwwalSchoolPortal\obj\Debug\net9.0\AlAwwalSchoolPortal.pdb
 C:\Users\PC\Documents\School Management System\AlAwwalSchoolPortal\obj\Debug\net9.0\AlAwwalSchoolPortal.genruntimeconfig.cache
 C:\Users\PC\Documents\School Management System\AlAwwalSchoolPortal\obj\Debug\net9.0\ref\AlAwwalSchoolPortal.dll
+C:\Users\PC\Documents\School Management System\AlAwwalSchoolPortal\obj\Debug\net9.0\AlAwwalSchoolPortal.sourcelink.json
