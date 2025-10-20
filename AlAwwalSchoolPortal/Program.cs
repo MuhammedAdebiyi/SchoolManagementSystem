@@ -21,19 +21,20 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequiredLength = 8;
 })
-.AddRoles<IdentityRole>()  // enable roles
+.AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<AppDbContext>();
 
 // Configure cookie login path
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.LoginPath = "/Account/Login"; // general login page
+    options.LoginPath = "/Account/Login";
 });
+
+builder.Services.AddSession();
 
 var app = builder.Build();
 
-
-// 1️⃣ Seed Admin role and user
+// Create initial Admin
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -41,14 +42,9 @@ using (var scope = app.Services.CreateScope())
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
     var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
 
-    // Seed Admin role
-    var adminRoleExists = await roleManager.RoleExistsAsync("Admin");
-    if (!adminRoleExists)
-    {
+    if (!await roleManager.RoleExistsAsync("Admin"))
         await roleManager.CreateAsync(new IdentityRole("Admin"));
-    }
 
-    // Seed initial Admin user
     var adminEmail = "admin@alawwalschool.com";
     var adminUser = await userManager.FindByEmailAsync(adminEmail);
     if (adminUser == null)
@@ -58,17 +54,12 @@ using (var scope = app.Services.CreateScope())
             UserName = adminEmail,
             Email = adminEmail
         };
-
         var result = await userManager.CreateAsync(adminUser, "Admin@1234");
-
         if (result.Succeeded)
-        {
             await userManager.AddToRoleAsync(adminUser, "Admin");
-        }
     }
 }
 
-// 2️⃣ Middleware
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -77,13 +68,12 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-
 app.UseRouting();
 
-app.UseAuthentication(); // must come before Authorization
+app.UseAuthentication();
 app.UseAuthorization();
+app.UseSession();
 
-// 3️⃣ Route
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");

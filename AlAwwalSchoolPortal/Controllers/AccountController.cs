@@ -15,20 +15,15 @@ namespace AlAwwalSchoolPortal.Controllers
             _userManager = userManager;
         }
 
-        // GET: /Account/Login
         [HttpGet]
-        public async Task<IActionResult> Login()
+        public IActionResult Login()
         {
-            // If the user is already logged in, redirect based on role
-            if (User.Identity != null && User.Identity.IsAuthenticated)
-            {
-                return await RedirectToRoleDashboard();
-            }
+            if (User.Identity.IsAuthenticated)
+                return RedirectToAction("Index", "Home");
 
             return View();
         }
 
-        // POST: /Account/Login
         [HttpPost]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
@@ -41,7 +36,14 @@ namespace AlAwwalSchoolPortal.Controllers
                 var result = await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, false);
                 if (result.Succeeded)
                 {
-                    return await RedirectToRoleDashboard(user);
+                    if (await _userManager.IsInRoleAsync(user, "Admin"))
+                        return RedirectToAction("Index", "Admin");
+
+                    if (await _userManager.IsInRoleAsync(user, "Teacher"))
+                        return RedirectToAction("Index", "Teacher");
+
+                    if (await _userManager.IsInRoleAsync(user, "Management"))
+                        return RedirectToAction("Index", "Management");
                 }
             }
 
@@ -49,34 +51,11 @@ namespace AlAwwalSchoolPortal.Controllers
             return View(model);
         }
 
-        // POST: /Account/Logout
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction("Login", "Account");
-        }
-
-        // Helper: Redirect user based on role
-        private async Task<IActionResult> RedirectToRoleDashboard(IdentityUser? user = null)
-        {
-            if (user == null)
-            {
-                user = await _userManager.GetUserAsync(User);
-            }
-
-            if (user != null)
-            {
-                if (await _userManager.IsInRoleAsync(user, "Admin"))
-                    return RedirectToAction("Index", "Admin");
-                if (await _userManager.IsInRoleAsync(user, "Teacher"))
-                    return RedirectToAction("Index", "Teacher");
-                if (await _userManager.IsInRoleAsync(user, "Management"))
-                    return RedirectToAction("Index", "Management");
-            }
-
-            // Default fallback
-            return RedirectToAction("Login", "Account");
+            return RedirectToAction("Index", "Home");
         }
     }
 }
