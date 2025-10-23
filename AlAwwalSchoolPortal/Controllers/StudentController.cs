@@ -1,56 +1,53 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using AlAwwalSchoolPortal.Data;
 using AlAwwalSchoolPortal.Models;
 
 namespace AlAwwalSchoolPortal.Controllers
 {
     public class StudentController : Controller
     {
-        private readonly SignInManager<IdentityUser> _signInManager;
-        private readonly UserManager<IdentityUser> _userManager;
+        private readonly AppDbContext _context;
 
-        public StudentController(SignInManager<IdentityUser> signInManager, UserManager<IdentityUser> userManager)
+        public StudentController(AppDbContext context)
         {
-            _signInManager = signInManager;
-            _userManager = userManager;
+            _context = context;
         }
 
-        // GET: Student/Login
+        // GET: Student/Apply
         [HttpGet]
-        public IActionResult Login()
+        public IActionResult Apply()
         {
+            // Prepare year dropdown 1-12
+            ViewBag.Years = Enumerable.Range(1, 12).ToList();
             return View();
         }
 
-        // POST: Student/Login
+        // POST: Student/Apply
         [HttpPost]
-        public async Task<IActionResult> Login(StudentLoginViewModel model)
+        [ValidateAntiForgeryToken]
+        public IActionResult Apply(Student model)
         {
             if (!ModelState.IsValid)
-                return View(model);
-
-            // Find student by WhatsApp number (stored in PhoneNumber)
-            var student = _userManager.Users.FirstOrDefault(u => u.PhoneNumber == model.WhatsAppNumber);
-
-            if (student != null)
             {
-                var result = await _signInManager.PasswordSignInAsync(student, model.Password, model.RememberMe, false);
-                if (result.Succeeded)
-                {
-                    return RedirectToAction("Index", "StudentDashboard"); // placeholder dashboard
-                }
+                // Re-populate the year dropdown if validation fails
+                ViewBag.Years = Enumerable.Range(1, 12).ToList();
+                return View(model);
             }
 
-            ViewBag.ErrorMessage = "Invalid WhatsApp number or password";
-            return View(model);
-        }
+            // Set default status
+            model.Status = "Pending";
+            model.AppliedOn = DateTime.UtcNow;
 
-        // POST: Student/Logout
-        [HttpPost]
-        public async Task<IActionResult> Logout()
-        {
-            await _signInManager.SignOutAsync();
-            return RedirectToAction("Login");
+            // Save to database
+            _context.Students.Add(model);
+            _context.SaveChanges();
+
+            ViewBag.Message = "Application submitted successfully!";
+            ModelState.Clear();
+
+            // Re-populate year dropdown
+            ViewBag.Years = Enumerable.Range(1, 12).ToList();
+            return View();
         }
     }
 }

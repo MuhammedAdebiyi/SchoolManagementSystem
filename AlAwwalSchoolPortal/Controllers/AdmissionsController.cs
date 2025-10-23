@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using AlAwwalSchoolPortal.Data;
 using AlAwwalSchoolPortal.Models;
 
@@ -13,52 +14,59 @@ namespace AlAwwalSchoolPortal.Controllers
             _context = context;
         }
 
+        // GET: /Admissions/Apply
         [HttpGet]
         public IActionResult Apply()
         {
-            return View();
+            var model = new ApplyAdmissionViewModel
+            {
+                Years = Enumerable.Range(1, 12)
+                    .Select(y => new SelectListItem
+                    {
+                        Value = y.ToString(),
+                        Text = "Year " + y
+                    }).ToList()
+            };
+
+            return View(model);
         }
 
+        // POST: /Admissions/Apply
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Apply(Student student)
+        public IActionResult Apply(ApplyAdmissionViewModel model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                _context.Students.Add(student);
-                _context.SaveChanges();
+                // Repopulate dropdown if validation fails
+                model.Years = Enumerable.Range(1, 12)
+                    .Select(y => new SelectListItem
+                    {
+                        Value = y.ToString(),
+                        Text = "Year " + y
+                    }).ToList();
 
-                // Send WhatsApp confirmation in background
-                _ = SendWhatsAppConfirmationAsync(student);
-
-                TempData["Message"] = "Application submitted successfully! A confirmation message has been sent to your WhatsApp.";
-                return RedirectToAction("Apply"); // clears the form
+                return View(model);
             }
 
-            return View(student);
-        }
-
-        public IActionResult List()
-        {
-            var students = _context.Students.ToList();
-            return View(students);
-        }
-
-        // 🟢 Placeholder method – we'll implement this next
-        private async Task SendWhatsAppConfirmationAsync(Student student)
-        {
-            try
+            // Save student to database
+            var student = new Student
             {
-                // TODO: Use WhatsApp Cloud API (we’ll implement next)
-                // For now, just simulate async call
-                await Task.Delay(200);
-                Console.WriteLine($"WhatsApp confirmation prepared for {student.GuardianName} ({student.GuardianWhatsapp})");
-            }
-            catch (Exception ex)
-            {
-                // Log error but don’t crash the main flow
-                Console.WriteLine($"Error sending WhatsApp message: {ex.Message}");
-            }
+                FirstName = model.FirstName,
+                MiddleName = model.MiddleName,
+                LastName = model.LastName,
+                GuardianName = model.GuardianName,
+                GuardianWhatsapp = model.GuardianWhatsapp,
+                Address = model.Address,
+                Year = model.Year,
+                Status = "Pending",
+                AppliedOn = DateTime.UtcNow
+            };
+
+            _context.Students.Add(student);
+            _context.SaveChanges();
+
+            TempData["Message"] = "Application submitted successfully!";
+            return RedirectToAction("Apply");
         }
     }
 }

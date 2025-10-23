@@ -2,38 +2,73 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using AlAwwalSchoolPortal.Models;
+using AlAwwalSchoolPortal.Data;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace AlAwwalSchoolPortal.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class AdminController : Controller
     {
         private readonly UserManager<IdentityUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly AppDbContext _context;
 
-        public AdminController(UserManager<IdentityUser> userManager, RoleManager<IdentityRole> roleManager)
+        public AdminController(
+            UserManager<IdentityUser> userManager,
+            RoleManager<IdentityRole> roleManager,
+            AppDbContext context)
         {
             _userManager = userManager;
             _roleManager = roleManager;
+            _context = context;
         }
 
-        // Dashboard (Admin only)
-        [Authorize(Roles = "Admin")]
+        // ==============================
+        // 🧭 DASHBOARD
+        // ==============================
         [HttpGet]
         public IActionResult Index()
         {
-            return View();
+            var totalStudents = _context.Students.Count();
+            var totalTeachers = _userManager.GetUsersInRoleAsync("Teacher").Result.Count;
+
+            // Safely calculate total fees (if Fees table exists)
+            var totalFees = _context.Fees.Any()
+                ? _context.Fees.Sum(f => f.AmountPaid)
+                : 0;
+
+            // Calculate today's attendance (if Attendance table exists)
+            var todayAttendance = _context.AttendanceRecords
+                .Count(a => a.Date == DateTime.Today && a.IsPresent);
+
+            var totalExpectedAttendance = _context.Students.Count();
+            double attendanceRate = totalExpectedAttendance == 0
+                ? 0
+                : (double)todayAttendance / totalExpectedAttendance;
+
+            var dashboard = new DashboardViewModel
+            {
+                TotalStudents = totalStudents,
+                TotalTeachers = totalTeachers,
+                TotalFeesCollected = totalFees,
+                AttendanceToday = attendanceRate
+            };
+
+            return View(dashboard);
         }
 
-        // GET: Register Teacher (Admin only)
-        [Authorize(Roles = "Admin")]
+        // ==============================
+        // 🧑‍🏫 REGISTER TEACHER
+        // ==============================
         [HttpGet]
         public IActionResult RegisterTeacher()
         {
             return View();
         }
 
-        // POST: Register Teacher (Admin only)
-        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> RegisterTeacher(RegisterTeacherViewModel model)
         {
@@ -61,8 +96,7 @@ namespace AlAwwalSchoolPortal.Controllers
 
                 TempData["Message"] = $"Teacher registered successfully! Temporary Password: {model.TempPassword}";
 
-                // TODO: Send WhatsApp message
-
+                // TODO: send WhatsApp message here
                 return RedirectToAction("RegisterTeacher");
             }
 
@@ -70,6 +104,30 @@ namespace AlAwwalSchoolPortal.Controllers
                 ModelState.AddModelError(string.Empty, error.Description);
 
             return View(model);
+        }
+
+        // ==============================
+        // 📋 VIEW STUDENTS
+        // ==============================
+        public IActionResult ViewStudents()
+        {
+            var students = _context.Students.ToList();
+            return View(students);
+        }
+
+        // ==============================
+        // ✅ APPROVE ADMISSION
+        // ==============================
+        [HttpPost]
+        public IActionResult ApproveAdmission(int id)
+        {
+            var admission = _context.Admissions.FirstOrDefault(a => a.Id == id);
+            if (admission != null)
+            {
+                admission.IsApproved = true;
+                _context.SaveChanges();
+            }
+            return RedirectToAction("Index");
         }
     }
 }

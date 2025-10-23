@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AlAwwalSchoolPortal")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1c29a4b9cdf36a5a5291c024b253325803aa4b0f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d5f35702d33a0fe61e1aecb1fac3ac6763dd0a28")]
 [assembly: System.Reflection.AssemblyProductAttribute("AlAwwalSchoolPortal")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AlAwwalSchoolPortal")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -25,29 +25,23 @@ namespace AlAwwalSchoolPortal.Models
 
         [Required]
         [Range(1, 12)]
-        [Display(Name = "Year")]
-        public int Year { get; set; } // 1 - 12
+        public int Year { get; set; }
 
         [Required, StringLength(100)]
         [Display(Name = "Guardian Name")]
         public string GuardianName { get; set; } = string.Empty;
 
-        // GuardianWhatsapp will store E.164 style or local numbers — validate lightly
-        [Required]
-        [Phone]
+        [Required, Phone]
         [Display(Name = "Guardian WhatsApp Number")]
         public string GuardianWhatsapp { get; set; } = string.Empty;
 
         [StringLength(200)]
         public string Address { get; set; } = string.Empty;
 
-        // Removed Email field per new requirement
         [StringLength(20)]
         public string Status { get; set; } = "Pending";
 
         [Display(Name = "Applied On")]
         public DateTime AppliedOn { get; set; } = DateTime.UtcNow;
-
-        public string? IdentityUserId { get; set; }
     }
 }

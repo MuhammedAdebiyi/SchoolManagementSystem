@@ -1,10 +1,90 @@
+@model AlAwwalSchoolPortal.Models.DashboardViewModel
 @{
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<h2>Welcome to Admin Dashboard</h2>
-<p>This is a placeholder page. Admin features will be added here later.</p>
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">🎓 Admin Dashboard</h2>
 
-<p>
-    <a href="@Url.Action("RegisterTeacher", "Admin")" class="btn btn-primary">Register Teacher</a>
-</p>
+    <!-- DASHBOARD STATS -->
+    <div class="row text-center mb-5">
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm p-3 border-primary">
+                <h5>Total Students</h5>
+                <h2 class="text-primary fw-bold">@Model.TotalStudents</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm p-3 border-success">
+                <h5>Total Teachers</h5>
+                <h2 class="text-success fw-bold">@Model.TotalTeachers</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm p-3 border-warning">
+                <h5>Total Fees Collected</h5>
+                <h2 class="text-warning fw-bold">₦@Model.TotalFeesCollected.ToString("N0")</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card shadow-sm p-3 border-info">
+                <h5>Attendance Today</h5>
+                <h2 class="text-info fw-bold">@Model.AttendanceToday.ToString("P0")</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="text-center mb-4">
+        <h5>⚙️ Quick Actions</h5>
+    </div>
+
+    <div class="row text-center">
+        <div class="col-md-3 mb-3">
+            <a href="@Url.Action("ViewStudents", "Admin")" class="btn btn-outline-primary w-100">
+                👨‍🎓 View Students
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a href="@Url.Action("RegisterTeacher", "Admin")" class="btn btn-outline-success w-100">
+                👩‍🏫 Add Teacher
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a href="@Url.Action("ApproveAdmission", "Admin")" class="btn btn-outline-warning w-100">
+                📝 Approve Admissions
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a href="@Url.Action("AddResults", "Results")" class="btn btn-outline-secondary w-100">
+                📊 Add Results
+            </a>
+        </div>
+    </div>
+
+    <div class="row text-center mt-3">
+        <div class="col-md-3 mb-3">
+            <a href="@Url.Action("SendAnnouncement", "Admin")" class="btn btn-outline-dark w-100">
+                📢 Send Announcement
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a href="@Url.Action("ExportData", "Admin")" class="btn btn-outline-secondary w-100">
+                📁 Export Data (Excel/PDF)
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a href="@Url.Action("ImportStudents", "Admin")" class="btn btn-outline-info w-100">
+                📥 Import Students (CSV)
+            </a>
+        </div>
+        <div class="col-md-3 mb-3">
+            <a href="@Url.Action("ManageStaff", "Admin")" class="btn btn-outline-danger w-100">
+                🧑‍💼 Manage Staff
+            </a>
+        </div>
+    </div>
+</div>
